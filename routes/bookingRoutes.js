@@ -1,20 +1,35 @@
 const express = require('express');
 const router = express.Router();
-const { createBooking, getAllBookings, getBookingById, updateBooking, deleteBooking } = require('../controllers/bookingController');
 
-// إنشاء حجز جديد
-router.post('/', createBooking);
+const {
+  createBooking,
+  getAllBookings,
+  getBookingById,
+  updateBooking,
+  deleteBooking,
+  checkConflicts,
+  getAvailability,
+} = require('../controllers/bookingController');
 
-// عرض جميع الحجوزات
+// 👇 استخدم requireAuth و authorizeRoles
+const { requireAuth, authorizeRoles } = require('../middleware/auth');
+
+// حماية كل مسارات الحجوزات
+router.use(requireAuth);
+
+// مسارات خدمية
+router.post('/check', checkConflicts);
+router.post('/availability', getAvailability);
+
+// قراءة
 router.get('/', getAllBookings);
-
-// عرض حجز معين
 router.get('/:id', getBookingById);
 
-// تحديث حجز معين
-router.put('/:id', updateBooking);
+// إنشاء/تعديل (admin & user)
+router.post('/', authorizeRoles('admin', 'user'), createBooking);
+router.put('/:id', authorizeRoles('admin', 'user'), updateBooking);
 
-// حذف حجز معين
-router.delete('/:id', deleteBooking);
+// حذف (admin فقط)
+router.delete('/:id', authorizeRoles('admin'), deleteBooking);
 
 module.exports = router;

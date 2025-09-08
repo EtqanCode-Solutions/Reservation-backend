@@ -1,20 +1,26 @@
+// routes/roomRoutes.js
 const express = require('express');
 const router = express.Router();
-const { createRoom, getAllRooms, getRoomById, updateRoom, deleteRoom } = require('../controllers/roomController');
 
-// إنشاء قاعة جديدة
-router.post('/', createRoom);
+const {
+  getAllRooms,
+  getRoomById,
+  createRoom,
+  updateRoom,
+  deleteRoom,
+} = require('../controllers/roomController');
 
-// عرض جميع القاعات
-router.get('/', getAllRooms);
+const { requireAuth, authorizeAdmin } = require('../middleware/auth');
 
-// عرض قاعة معينة
-router.get('/:id', getRoomById);
+// عرض كل القاعات (يتطلب لوجين على الأقل)
+router.get('/', requireAuth, getAllRooms);
 
-// تحديث قاعة معينة
-router.put('/:id', updateRoom);
+// عرض قاعة واحدة
+router.get('/:id', requireAuth, getRoomById);
 
-// حذف قاعة معينة
-router.delete('/:id', deleteRoom);
+// إنشاء/تعديل/حذف (أدمن فقط)
+router.post('/', requireAuth, authorizeAdmin, createRoom);
+router.put('/:id', requireAuth, authorizeAdmin, updateRoom);
+router.delete('/:id', requireAuth, authorizeAdmin, deleteRoom);
 
 module.exports = router;

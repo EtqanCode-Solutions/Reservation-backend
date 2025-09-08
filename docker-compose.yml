@@ -1,0 +1,39 @@
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: atoz_db
+    environment:
+      MYSQL_ROOT_PASSWORD: "Eissa123"             # فاضي للتوافق
+      MYSQL_DATABASE: atoz-reservation
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: atoz_api
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db     # داخل الشبكة الداخلية
+      DB_PORT: 3306
+      PORT: 5000
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    # للتطوير الحي (اختياري):
+    # volumes:
+    #   - .:/app
+    # command: sh -c "npm install && nodemon index.js"
+
+volumes:
+  mysql_data:

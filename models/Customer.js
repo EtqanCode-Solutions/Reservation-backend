@@ -13,7 +13,11 @@ const Customer = sequelize.define('Customer', {
   },
   secondphone: {
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true,
+  },
+  subject: {
+    type: DataTypes.STRING,
+    allowNull: true,
   },
 });
 

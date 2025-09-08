@@ -6,27 +6,15 @@ const Customer = require('./Customer');
 const Employee = require('./Employee');
 
 const Booking = sequelize.define('Booking', {
-  startDate: {
-    type: DataTypes.DATE,
-    allowNull: false,
-  },
-  endDate: {
-    type: DataTypes.DATE,
-    allowNull: false,
-  },
-  status: {
-    type: DataTypes.ENUM('pending', 'confirmed', 'cancelled'),
-    defaultValue: 'pending',
-  },
-  totalPrice: {
-    type: DataTypes.DECIMAL(10, 2), // تكلفة الحجز
-    allowNull: false,
-  },
-});
+  date:      { type: DataTypes.DATEONLY, allowNull: false }, // 'YYYY-MM-DD'
+  startTime: { type: DataTypes.STRING,   allowNull: false }, // 'HH:mm'
+  endTime:   { type: DataTypes.STRING,   allowNull: false }, // 'HH:mm'
+  status:    { type: DataTypes.ENUM('confirmed','cancelled'), allowNull: false, defaultValue: 'confirmed' }, // ✅
+  totalPrice:{ type: DataTypes.DECIMAL(10,2), allowNull: true },
+}, { tableName: 'bookings' });
 
-// Establishing Relationships
 Booking.belongsTo(Room, { foreignKey: 'roomId' });
 Booking.belongsTo(Customer, { foreignKey: 'customerId' });
-Booking.belongsTo(Employee, { foreignKey: 'employeeId' });
+Booking.belongsTo(Employee, { as: 'createdBy', foreignKey: 'employeeId' });
 
 module.exports = Booking;

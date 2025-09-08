@@ -8,7 +8,8 @@ const createCustomer = async (req, res) => {
     const newCustomer = await Customer.create({
       name,
       phone,
-      secondphone,
+      secondphone: secondphone || null,
+      subject: req.body.subject || null
     });
 
     res.status(201).json({ message: 'Customer created successfully', customer: newCustomer });
@@ -59,6 +60,7 @@ const updateCustomer = async (req, res) => {
     customer.name = name || customer.name;
     customer.phone = phone || customer.phone;
     customer.secondphone = secondphone || customer.secondphone;
+    customer.subject = req.body.subject || customer.subject;
 
     await customer.save();
 
